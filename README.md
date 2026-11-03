@@ -8,14 +8,15 @@ bridge. The plain Pico and Pico 2 have no radio and can't be used.
 
 ```mermaid
 flowchart LR
-    Mac["MacBook (Deskflow server)<br/>Deskflow listens on :24800 as usual<br/>sees 'arch-laptop'"]
+    Mac["Deskflow server (macOS, Windows or Linux)<br/>listens on :24800 as usual<br/>sees a screen named 'arch-laptop'"]
     Pico["Pico 2 W / Pico W<br/>USB ethernet<br/>Deskflow client<br/>BLE HID device"]
-    Laptop["Arch laptop<br/>sees a normal BT keyboard + mouse"]
+    Laptop["Any laptop with Bluetooth<br/>sees a normal BT keyboard + mouse"]
     Mac <-->|"USB-C: CDC-NCM + serial log"| Pico
     Pico -->|"BLE HID"| Laptop
 ```
 
-* The Pico enumerates on the Mac as a **USB network adapter** (CDC-NCM, driverless
+* The examples say "Mac" for the Deskflow server; any server works. The Pico
+  enumerates on it as a **USB network adapter** (CDC-NCM, driverless
   on macOS) and hands the Mac `192.168.77.2` over DHCP — with no router or DNS,
   so the Mac's normal traffic keeps using its usual network (Wi-Fi, VPN, a corporate LAN).
 * It connects to Deskflow at `192.168.77.2:24800` as an ordinary client named
