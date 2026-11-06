@@ -30,11 +30,13 @@ pub enum Action {
     LockLaptop,
     PlayPause,
     Mute,
+    /// Toggles Num Lock on the laptop, for servers (macOS) with no Num Lock key.
+    NumLock,
     Restart,
 }
 
 impl Action {
-    pub const ALL: [Action; 9] = [
+    pub const ALL: [Action; 10] = [
         Action::None,
         Action::TypeClipboard,
         Action::StopTyping,
@@ -43,6 +45,7 @@ impl Action {
         Action::LockLaptop,
         Action::PlayPause,
         Action::Mute,
+        Action::NumLock,
         Action::Restart,
     ];
 
@@ -57,6 +60,7 @@ impl Action {
             Action::LockLaptop => "lock",
             Action::PlayPause => "playpause",
             Action::Mute => "mute",
+            Action::NumLock => "numlock",
             Action::Restart => "restart",
         }
     }

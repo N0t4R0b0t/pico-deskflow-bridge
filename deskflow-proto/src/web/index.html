@@ -538,7 +538,7 @@ $("clip-text").addEventListener("input", () => formMessage("clip-message", ""));
 
 // One pair of selects per button; `fill` sets them like any other field.
 const ACTIONS = [["none", "Nothing"], ["type", "Type clipboard"], ["stop", "Stop typing"], ["next", "Next laptop"],
-  ["release", "Release all keys"], ["lock", "Lock laptop (Super+L)"], ["playpause", "Play / pause"], ["mute", "Mute"],
+  ["release", "Release all keys"], ["lock", "Lock laptop (Super+L)"], ["playpause", "Play / pause"], ["mute", "Mute"], ["numlock", "Toggle Num Lock"],
   ["restart", "Restart the bridge (hold 5 s)"]];
 for (const n of [1, 2, 3]) {
   for (const [kind, label] of [["short", "short press"], ["long", "long press"]]) {

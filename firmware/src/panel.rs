@@ -31,6 +31,7 @@ const FACTORY_RESET_HOLD: Duration = Duration::from_secs(3);
 const KEY_MS: u64 = 30;
 /// HID usage of L, and the left GUI modifier bit.
 const USAGE_L: u8 = 0x0F;
+const USAGE_NUM_LOCK: u8 = 0x53;
 const MOD_LEFT_GUI: u8 = 0x08;
 
 /// Presses of the page's virtual buttons.
@@ -145,6 +146,12 @@ async fn run(actions: ButtonActions, press: Press) {
         }
         Action::LockLaptop => {
             let press = Report::Keyboard([MOD_LEFT_GUI, 0, USAGE_L, 0, 0, 0, 0, 0]);
+            REPORTS.send(Outgoing::typed(press)).await;
+            Timer::after_millis(KEY_MS).await;
+            REPORTS.send(Outgoing::typed(RELEASE)).await;
+        }
+        Action::NumLock => {
+            let press = Report::Keyboard([0, 0, USAGE_NUM_LOCK, 0, 0, 0, 0, 0]);
             REPORTS.send(Outgoing::typed(press)).await;
             Timer::after_millis(KEY_MS).await;
             REPORTS.send(Outgoing::typed(RELEASE)).await;

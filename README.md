@@ -238,6 +238,10 @@ input; **Attention** blinks on a problem the log explains. Each button's short
 and long press are set on the settings page. A long press takes 1 s, or 5 s if
 it restarts the bridge.
 
+macOS has no Num Lock key, so a Mac server can't toggle it on the laptop. Set a
+button to **Toggle Num Lock** to do it from the bridge (the Panel on the page
+runs it too).
+
 **Factory reset:** see [ASSEMBLY.md](ASSEMBLY.md#factory-reset).
 
 ### Logs
