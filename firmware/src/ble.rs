@@ -44,11 +44,17 @@ const RSSI_INTERVAL: Duration = Duration::from_secs(2);
 /// settle on its slow end.
 const FAST_INTERVALS: [(u64, u64); 4] = [(7_500, 7_500), (7_500, 15_000), (11_250, 26_250), (15_000, 15_000)];
 const FAST_ENOUGH_US: u32 = 15_000;
+/// Once the interval is fast enough but above `FASTEST_US`, these are asked
+/// for too: a host may answer the first request with the slow end of what it
+/// allows (Windows gives 15 ms) and still grant a later one.
+const FASTER_INTERVALS: [(u64, u64); 2] = [(7_500, 7_500), (7_500, 11_250)];
+const FASTEST_US: u32 = 7_500;
 /// The connection interval, until it's known.
 const DEFAULT_INTERVAL_US: u32 = 15_000;
-/// A move goes out at this many intervals even if the controller still looks
-/// full: it may be slow to report what it sent.
-const FLOW_PATIENCE: u32 = 2;
+/// A move goes out after this many intervals even if the controller still
+/// looks full: it may be slow to report what it sent (with a Windows laptop
+/// it often is, and each such wait is a hitch in the cursor).
+const FLOW_PATIENCE: u32 = 1;
 /// The signal isn't read within this long of a pointer report: the read
 /// holds up the next one.
 const RSSI_QUIET: Duration = Duration::from_secs(1);
@@ -421,6 +427,7 @@ async fn send_reports(stack: &BleStack<'_>, server: &Server<'_>, conn: &GattConn
     flow::reset();
     let mut rssi = Ticker::every(RSSI_INTERVAL);
     let mut fast_requests = 0;
+    let mut faster_requests = 0;
     let mut buttons = 0;
     let mut give_up = Instant::now();
     let mut last_pointer = Instant::now();
@@ -447,10 +454,15 @@ async fn send_reports(stack: &BleStack<'_>, server: &Server<'_>, conn: &GattConn
                         {
                             status::set_ble_rssi(rssi);
                         }
-                        if status::ble_interval_us().is_none_or(|us| us > FAST_ENOUGH_US)
-                            && let Some(&(min, max)) = FAST_INTERVALS.get(fast_requests)
-                        {
-                            fast_requests += 1;
+                        let interval = status::ble_interval_us();
+                        let next = if interval.is_none_or(|us| us > FAST_ENOUGH_US) {
+                            FAST_INTERVALS.get(fast_requests).inspect(|_| fast_requests += 1)
+                        } else if interval.is_some_and(|us| us > FASTEST_US) {
+                            FASTER_INTERVALS.get(faster_requests).inspect(|_| faster_requests += 1)
+                        } else {
+                            None
+                        };
+                        if let Some(&(min, max)) = next {
                             request_interval(stack, conn, min, max).await;
                         }
                         continue;
